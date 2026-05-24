@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Secant Method Calculator</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🔢 Secant Method Calculator</h1>
+
+<div class="card">
+    <h2>📘 Method Overview</h2>
+    <p>The Secant Method finds roots using iteration without derivatives.</p>
+</div>
+
+<div class="card">
+    <h2>🧮 Worked Example 1</h2>
+    <p><b>f(x) = x² - x - 1</b></p>
+    <p><b>x₀ = 3, x₁ = 2</b></p>
+
+    <p>
+        Iteration 1 → x₂ = 1.6667, error ≈ 40.00%<br>
+        Iteration 2 → x₂ = 1.6190, error ≈ 2.94%<br>
+        Iteration 3 → x₂ = 1.6180
+    </p>
+
+    <p><b>Root ≈ 1.618</b></p>
+</div>
+
+<div class="card">
+    <h2>🧮 Worked Example 2</h2>
+
+    <p><b>f(x) = e⁻ˣ − x</b></p>
+    <p><b>x₀ = 0, x₁ = 1</b></p>
+
+    <p>
+        Iteration 1 → x₂ = 0.5000, error ≈ 50.00%<br>
+        Iteration 2 → x₂ = 0.5663, error ≈ 11.70%<br>
+        Iteration 3 → x₂ = 0.5671
+    </p>
+
+    <p><b>Root ≈ 0.5671</b></p>
+</div>
+
+<div class="card">
+    <h2>💻 Calculator</h2>
+
+    <form method="POST">
+
+        <label>Function f(x)</label>
+        <input name="function" placeholder="x^2 - x - 1 or e^-x - x" required>
+
+        <label>x₀</label>
+        <input type="number" name="x0" required>
+
+        <label>x₁</label>
+        <input type="number" name="x1" required>
+
+        <label>Tolerance (%)</label>
+        <input type="number" name="tol" value="0.01">
+
+        <label>Max Iterations</label>
+        <input type="number" name="max_iter" required>
+
+        <button type="submit">Solve</button>
+    </form>
+
+    {% if error_msg %}
+        <div class="error">{{ error_msg }}</div>
+    {% endif %}
+</div>
+
+{% if result %}
+
+<div class="card result">
+    <h2>📊 Result</h2>
+    <h3>Root: {{ result }}</h3>
+
+    <h3>Steps:</h3>
+    {% for e in explanation %}
+        <p>{{ e }}</p>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <h2>📈 Graph</h2>
+    <canvas id="graph"></canvas>
+</div>
+
+{% endif %}
+
+</div>
+
+<script>
+const x_vals = {{ x_vals|tojson }};
+const y_vals = {{ y_vals|tojson }};
+
+if (x_vals.length > 0) {
+    new Chart(document.getElementById("graph"), {
+        type: "line",
+        data: {
+            labels: x_vals,
+            datasets: [{
+                label: "f(x)",
+                data: y_vals.map(v => v === null ? NaN : v),
+                borderWidth: 2,
+                fill: false
+            }]
+        }
+    });
+}
+</script>
+
+</body>
+</html>
